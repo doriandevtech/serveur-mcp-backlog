@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "serveur-mcp-backlog"
+version = "0.1.0"
+description = "Serveur MCP en lecture seule pour consulter un backlog et suivre des sprints (données en CSV)"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = [
+    "mcp>=2.4,<3",
+    # Absent de PyPI : installé depuis le tag GitHub.
+    "suivi-sprint-cli @ git+https://github.com/doriandevtech/suivi-sprint-cli@v0.2.1",
+]
+
+[project.scripts]
+serveur-mcp-backlog = "serveur_mcp_backlog.__main__:main"
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+# Jeu de règles fixé, comme dans suivi-sprint-cli.
+select = ["E4", "E7", "E9", "F"]
