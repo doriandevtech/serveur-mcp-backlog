@@ -6,6 +6,10 @@ suivre des sprints. Il lit deux fichiers CSV, au format de
 
 Claude ne peut rien modifier : le serveur ne fait que lire les fichiers.
 
+![Architecture : les CSV sont lus par source.py, les calculs sont dans requetes.py, et serveur.py expose les outils à Claude](docs/architecture.svg)
+
+![Rendu de la réponse de l'outil burndown sur les données fictives (ce n'est pas une capture de Claude Code)](docs/capture-burndown.png)
+
 **Données :** utilisez des données fictives, ou des données que vous avez le droit de transmettre à
 Claude. Ce que lit le serveur est envoyé à Claude. Le dossier `exemples/` contient un jeu fictif.
 
