@@ -38,10 +38,11 @@ Si le changement touche plusieurs périmètres, choisis celui qui porte l'intent
 
 - Optionnel, séparé de la première ligne par une ligne vide.
 - Explique le **pourquoi**, pas le **quoi** (le diff montre déjà le quoi).
-- Termine par la ligne de co-auteur, séparée du reste par une ligne vide :
+- Termine par la ligne de co-auteur, séparée du reste par une ligne vide. Indique le modèle qui
+  rédige réellement ce commit (ex. `Claude Sonnet 5.6`), jamais un nom recopié d'un ancien commit :
 
 ```
-Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
+Co-Authored-By: Claude <nom et version du modèle> <noreply@anthropic.com>
 ```
 
 ## Avant de rédiger
@@ -64,5 +65,5 @@ La vélocité et la moyenne glissante étaient calculées mais pas accessibles
 depuis un client MCP. L'outil lit les sprints et les tickets, puis délègue
 le calcul à requetes.calculer_velocite, qui ne lit pas l'horloge.
 
-Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
+Co-Authored-By: Claude <nom et version du modèle> <noreply@anthropic.com>
 ```
