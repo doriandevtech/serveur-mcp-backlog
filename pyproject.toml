@@ -13,7 +13,7 @@ dependencies = [
     "mcp>=2.4,<3",
     # Absent de PyPI : installé depuis GitHub, épinglé au commit de la version 0.2.2
     # (un tag peut être déplacé, pas un commit).
-    "suivi-sprint-cli @ git+https://github.com/doriandevtech/suivi-sprint-cli@94ff6b95a8ba21280ff599ae26c85c8d358e4241",
+    "suivi-sprint-cli @ git+https://github.com/doriandevtech/suivi-sprint-cli@7697be1754bb5a9c6d5c776ea11b2d46d57d4d07",
 ]
 
 [project.scripts]
