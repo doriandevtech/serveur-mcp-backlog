@@ -21,7 +21,7 @@ sprints.
   réservé au protocole.
 
 Les modèles `Ticket` et `Sprint`, la lecture des CSV et les calculs viennent de `suivi_sprint`
-(suivi-sprint-cli 0.2.1). Les réutiliser, ne pas les recopier.
+(suivi-sprint-cli 0.2.2). Les réutiliser, ne pas les recopier.
 
 ## Points d'attention
 

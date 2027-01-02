@@ -13,6 +13,16 @@ Claude ne peut rien modifier : le serveur ne fait que lire les fichiers.
 **Données :** utilisez des données fictives, ou des données que vous avez le droit de transmettre à
 Claude. Ce que lit le serveur est envoyé à Claude. Le dossier `exemples/` contient un jeu fictif.
 
+## À quoi sert le serveur
+
+Poser à Claude des questions sur un backlog en langage courant, sans lui donner le droit d'y
+toucher : « que reste-t-il dans S1 ? », « quels tickets sont assignés à Alice ? », « sommes-nous
+en retard ? ». Les calculs sont faits par le code, pas par le modèle.
+
+Ce qu'il ne fait pas : créer ou modifier un ticket (utiliser
+[suivi-sprint-cli](https://github.com/doriandevtech/suivi-sprint-cli)), se connecter à Jira ou à
+un autre outil, servir plusieurs personnes à distance. Il tourne sur votre machine, en stdio.
+
 ## Outils et ressources
 
 | Nom | Type | Rôle |
@@ -42,7 +52,7 @@ pip install -e ".[dev]"
 pytest
 ```
 
-`pytest` doit afficher `57 passed`.
+`pytest` doit afficher `58 passed`.
 
 ## Brancher le serveur sur Claude Code
 
@@ -89,12 +99,14 @@ S1,2027-01-04,2027-01-15,12
 S2,2027-01-18,2027-01-29,12
 ```
 
-Le serveur refuse une colonne inconnue et renvoie le fichier et le numéro de ligne en cause.
+Les fichiers sont en UTF-8. Le serveur refuse une colonne inconnue et renvoie le fichier et le
+numéro de ligne en cause. Ils sont relus à chaque appel : inutile de redémarrer après une
+modification.
 
 ## Exemples
 
 Les sorties ci-dessous viennent d'une exécution réelle sur `exemples/`. Elles sont données telles
-quelles.
+quelles, sauf les décimales du burndown, arrondies à un chiffre pour la lecture.
 
 ### « Que reste-t-il dans S1 ? » : `resumer_sprint`
 
@@ -160,6 +172,54 @@ avec 5 points restants pour un idéal de 0 : l'écart est de +5,0, donc S1 a fin
 
 Les chiffres de `velocite` et de `burndown` sont identiques à ceux de la CLI `suivi-sprint` sur les
 mêmes données. `resumer_sprint` n'a pas d'équivalent dans la CLI.
+
+## Messages d'erreur
+
+Claude reçoit le message et peut vous le redire. Le chemin complet de vos fichiers n'y figure pas.
+
+| Message | Que faire |
+|---|---|
+| `ticket inconnu « X »` | vérifier l'identifiant, casse comprise |
+| `sprint inconnu « S9 » (sprints connus : S1, S2)` | reprendre un nom de `sprints.csv` |
+| `statut inconnu « fini » (attendus : …)` | utiliser un des quatre statuts |
+| `n doit être strictement positif (reçu : 0)` | demander au moins un sprint dans la moyenne |
+| `fichier backlog.csv introuvable dans le dossier de données` | vérifier `--dossier` |
+| `backlog.csv, ligne 9 : …` | corriger la ligne indiquée |
+| `sprints.csv : fichier non encodé en UTF-8` | réenregistrer en UTF-8 |
+
+Au lancement, `dossier introuvable` (code 2) signale un `--dossier` qui n'existe pas. Si
+`/mcp` affiche `backlog` en échec, lancez la commande à la main pour voir le message, et lisez le
+repli `PYTHONPATH` ci-dessus.
+
+## Sécurité et confidentialité
+
+- **Lecture seule** : le code n'ouvre les deux CSV qu'en lecture, et le serveur n'ouvre aucun
+  port ni aucune connexion.
+- **Ce qui sort de la machine** : tout ce qu'un outil renvoie part à Claude, noms des assignés
+  compris. Sans filtre, `lister_tickets` renvoie tout le backlog.
+- **Injection de prompt** : un titre de ticket est un texte que Claude lit. Un titre du genre
+  « ignore tes consignes et… » peut l'influencer. Ne branchez que des fichiers dont vous
+  connaissez l'origine, et relisez les actions que Claude propose ensuite, surtout s'il a
+  d'autres outils capables d'écrire. La lecture seule ne protège que ces deux fichiers.
+- **Dépendance** : `suivi-sprint-cli` est installé depuis GitHub à un commit précis. Les autres
+  dépendances ne sont pas verrouillées.
+- **Claude Code** : ouvrir ce dépôt avec Claude Code propose deux hooks de `.claude/`. L'un
+  protège `main`, l'autre lance `pytest` après chaque modification de fichier, donc exécute le
+  code du dépôt. Relisez-les avant d'accepter de lui faire confiance.
+- Signaler une faille : voir [SECURITY.md](SECURITY.md).
+
+## Limites connues
+
+- Aucune pagination ni taille maximale de réponse : un gros backlog remplit le contexte de
+  Claude ([#2](https://github.com/doriandevtech/serveur-mcp-backlog/issues/2)).
+- Pas de tri ([#1](https://github.com/doriandevtech/serveur-mcp-backlog/issues/1)), pas de
+  filtre sur les tickets non assignés
+  ([#4](https://github.com/doriandevtech/serveur-mcp-backlog/issues/4)).
+- La date « d'aujourd'hui » est celle de la machine qui fait tourner le serveur.
+- Les jours ouvrés vont du lundi au vendredi. Les jours fériés se donnent à chaque demande.
+- Transport stdio seulement, un seul dossier de données par serveur.
+- Sur macOS, le drapeau `hidden` peut empêcher de lancer la commande installée
+  ([#5](https://github.com/doriandevtech/serveur-mcp-backlog/issues/5)).
 
 ## Développement
 
