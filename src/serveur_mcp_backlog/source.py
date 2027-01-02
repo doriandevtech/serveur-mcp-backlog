@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import csv
 from collections.abc import Callable
 from pathlib import Path
 from typing import TypeVar
@@ -45,7 +44,5 @@ def _lire(lecteur: Callable[[Path], list[T]], chemin: Path) -> list[T]:
         raise ErreurBacklog(
             f"fichier {chemin.name} introuvable dans le dossier de données"
         ) from exc
-    except UnicodeDecodeError as exc:
-        raise ErreurBacklog(f"{chemin.name} n'est pas encodé en UTF-8") from exc
-    except (OSError, csv.Error) as exc:
+    except OSError as exc:
         raise ErreurBacklog(f"{chemin.name} est illisible ({type(exc).__name__})") from exc

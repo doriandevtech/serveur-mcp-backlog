@@ -240,3 +240,11 @@ def test_statut_inconnu_est_refuse_avec_les_valeurs_attendues():
     message = str(info.value)
     assert "statut inconnu « fini »" in message
     assert "backlog, a_faire, en_cours, termine" in message
+
+
+def test_burndown_jusqu_a_la_derniere_date_possible():
+    sprint = Sprint("S9", date(9999, 12, 30), date.max, None)
+
+    resultat = requetes.burndown_sprint([sprint], [], "S9")
+
+    assert [p.jour for p in resultat.points] == [date(9999, 12, 30), date.max]
