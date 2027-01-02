@@ -68,7 +68,7 @@ def test_fichier_pas_en_utf8(donnees):
     )
     with pytest.raises(ErreurBacklog) as info:
         SourceCsv(donnees).sprints()
-    assert str(info.value) == "sprints.csv n'est pas encodé en UTF-8"
+    assert str(info.value) == "sprints.csv : fichier non encodé en UTF-8"
 
 
 def test_fichier_illisible_quand_c_est_un_dossier(donnees):
